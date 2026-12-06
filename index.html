@@ -400,6 +400,22 @@ section[id],footer[id]{scroll-margin-top:84px}
 .step .n{font-family:'Sora';font-weight:800;font-size:1.6rem;color:rgba(201,162,39,.4)}
 .step h3{margin:8px 0 6px;font-size:1.05rem}
 .step p{color:var(--muted);font-size:.92rem}
+
+/* ===== process card stack (v5) ===== */
+.pstack{max-width:860px;margin:6px auto 0}
+.pcard{position:sticky;border:1px solid var(--line);border-radius:22px;padding:36px 40px;margin-bottom:28px;
+ background:linear-gradient(160deg,#14213F,#0C1425);box-shadow:0 26px 54px rgba(0,0,0,.5);
+ transform-origin:center top;will-change:transform}
+.pcard .badge{width:58px;height:58px;border-radius:50%;background:linear-gradient(135deg,var(--gold),#a8851e);color:#141414;
+ font-family:'Sora';font-weight:800;font-size:1.22rem;display:grid;place-items:center;box-shadow:0 10px 24px rgba(201,162,39,.35);margin-bottom:18px}
+.pcard h3{font-family:'Sora';font-size:1.65rem;margin:0 0 10px}
+.pcard .intro{color:var(--text);font-size:1.02rem;max-width:640px;margin:0}
+.pcard ul{list-style:none;margin:20px 0 0;padding:18px 0 0;border-top:1px solid var(--line)}
+.pcard li{color:var(--muted);padding:5px 0;font-size:.98rem}
+.pcard li strong{color:var(--text);font-weight:600}
+.pcard li::before{content:"•";color:var(--gold);font-weight:800;margin-right:10px}
+.pcard:nth-child(1){top:92px}.pcard:nth-child(2){top:108px}.pcard:nth-child(3){top:124px}.pcard:nth-child(4){top:140px}.pcard:nth-child(5){top:156px}
+@media(max-width:560px){.pcard{padding:26px 22px}.pcard h3{font-size:1.38rem}.pcard .badge{width:50px;height:50px;font-size:1.05rem}}
 button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:6px}
 @media(max-width:1000px){.steps{grid-template-columns:repeat(2,1fr)}.beats{grid-template-columns:1fr}}
 @media(max-width:900px){
@@ -751,12 +767,17 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
         <h2>A clear process, from first call to launch</h2>
         <p>Every project runs through the same five steps.</p>
       </div>
-      <div class="steps">
-        <div class="step reveal"><div class="n">01</div><h3>Discover</h3><p>Requirements, business goals, audience and scope, agreed before anything is built.</p></div>
-        <div class="step reveal d1"><div class="n">02</div><h3>Plan</h3><p>Structure, content, functionality and technical decisions mapped out up front.</p></div>
-        <div class="step reveal"><div class="n">03</div><h3>Design & Build</h3><p>Layout and development, with progress you can see as it happens.</p></div>
-        <div class="step reveal d1"><div class="n">04</div><h3>Test & Launch</h3><p>Responsive, functionality and performance checks, then deployment and handover.</p></div>
-        <div class="step reveal"><div class="n">05</div><h3>Support</h3><p>Maintenance, improvements and ongoing care where agreed.</p></div>
+      <div class="pstack">
+        <div class="pcard"><div class="badge">01</div><h3>Discover</h3><p class="intro">Requirements, business goals, audience and scope, agreed before anything is built.</p>
+          <ul><li><strong>Understand:</strong> Your business, goals, and target audience.</li><li><strong>Scope:</strong> Features, pages and functionality agreed in writing.</li><li><strong>Strategy:</strong> A clear roadmap to the result you want.</li></ul></div>
+        <div class="pcard"><div class="badge">02</div><h3>Plan</h3><p class="intro">Structure, content, functionality and technical decisions mapped out up front.</p>
+          <ul><li><strong>Structure:</strong> Sitemap, pages and content planned before design starts.</li><li><strong>Tech:</strong> WordPress, WooCommerce or Shopify, the right platform chosen first.</li><li><strong>Milestones:</strong> Delivery steps and dates fixed before work begins.</li></ul></div>
+        <div class="pcard"><div class="badge">03</div><h3>Design &amp; Build</h3><p class="intro">Layout and development, with progress you can see as it happens.</p>
+          <ul><li><strong>Design:</strong> Clean, creative, and user-friendly experiences.</li><li><strong>Develop:</strong> Custom websites and stores, tailored to your business needs.</li><li><strong>Progress:</strong> Live previews while I build, not surprises at the end.</li></ul></div>
+        <div class="pcard"><div class="badge">04</div><h3>Test &amp; Launch</h3><p class="intro">Responsive, functionality and performance checks, then deployment and handover.</p>
+          <ul><li><strong>Test:</strong> Every page checked on mobile, tablet and desktop.</li><li><strong>Speed:</strong> Performance optimized before go-live.</li><li><strong>Launch:</strong> Deployed smoothly, with a full handover.</li></ul></div>
+        <div class="pcard"><div class="badge">05</div><h3>Support</h3><p class="intro">Maintenance, improvements and ongoing care where agreed.</p>
+          <ul><li><strong>Maintain:</strong> Updates, security and backups handled for you.</li><li><strong>Optimize:</strong> SEO, speed and conversions improved over time.</li><li><strong>Grow:</strong> Your site keeps getting better, not older.</li></ul></div>
       </div>
       <div class="pkg-note reveal" style="margin-top:34px"><strong>No report, no payment.</strong> Milestone work is paid on reports you can verify yourself, in Moz Pro, Ahrefs, Search Console or your own dashboard.</div>
     </div>
@@ -1061,6 +1082,29 @@ if (tEl) {
     addEventListener('scroll', function(){ if (!ticking) { ticking = true; requestAnimationFrame(upd); } }, {passive:true});
     upd();
   }
+})();
+</script>
+<script>
+/* process card stack: tilt + settle as cards stack (v5) */
+(function(){
+  var cards=[].slice.call(document.querySelectorAll('.pcard'));
+  if(!cards.length||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  var rots=[-1.1,.9,-.7,.8,-.5],ticking=false;
+  function upd(){
+    ticking=false;
+    for(var i=0;i<cards.length;i++){
+      var s=1;
+      if(i<cards.length-1){
+        var nxt=cards[i+1].getBoundingClientRect(),cur=cards[i].getBoundingClientRect();
+        var p=Math.min(1,Math.max(0,(cur.bottom-nxt.top)/Math.max(cur.height,1)));
+        s=1-.06*p;
+      }
+      cards[i].style.transform='rotate('+rots[i]+'deg) scale('+s+')';
+    }
+  }
+  window.addEventListener('scroll',function(){if(!ticking){ticking=true;requestAnimationFrame(upd)}},{passive:true});
+  window.addEventListener('resize',upd);
+  upd();
 })();
 </script>
 </body>
