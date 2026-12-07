@@ -415,11 +415,15 @@ section[id],footer[id]{scroll-margin-top:84px}
 .step h3{margin:8px 0 6px;font-size:1.05rem}
 .step p{color:var(--muted);font-size:.92rem}
 
-/* ===== process card stack (v5) ===== */
-.pstack{max-width:860px;margin:6px auto 0}
-.pcard{position:sticky;border:1px solid var(--line);border-radius:22px;padding:36px 40px;margin-bottom:28px;
+/* ===== process card stack (v7: pinned stage, scroll drives the cards) ===== */
+.pstack{max-width:860px;margin:6px auto 0;position:relative}
+.pstage{position:relative}
+.pcard{position:relative;border:1px solid var(--line);border-radius:22px;padding:36px 40px;margin-bottom:28px;
  background:linear-gradient(160deg,#14213F,#0C1425);box-shadow:0 26px 54px rgba(0,0,0,.5);
- transform-origin:center top;will-change:transform}
+ transform-origin:center center;will-change:transform}
+.pstack.on{height:520vh}
+.pstack.on .pstage{position:sticky;top:0;height:100vh;height:100svh;display:flex;align-items:center;justify-content:center;overflow:visible}
+.pstack.on .pcard{position:absolute;left:50%;top:50%;width:100%;max-width:860px;margin:0}
 .pcard .badge{width:58px;height:58px;border-radius:50%;background:linear-gradient(135deg,var(--gold),#a8851e);color:#141414;
  font-family:'Sora';font-weight:800;font-size:1.22rem;display:grid;place-items:center;box-shadow:0 10px 24px rgba(201,162,39,.35);margin-bottom:18px}
 .pcard h3{font-family:'Sora';font-size:1.65rem;margin:0 0 10px}
@@ -428,8 +432,7 @@ section[id],footer[id]{scroll-margin-top:84px}
 .pcard li{color:var(--muted);padding:5px 0;font-size:.98rem}
 .pcard li strong{color:var(--text);font-weight:600}
 .pcard li::before{content:"•";color:var(--gold);font-weight:800;margin-right:10px}
-.pcard:nth-child(1){top:92px}.pcard:nth-child(2){top:108px}.pcard:nth-child(3){top:124px}.pcard:nth-child(4){top:140px}.pcard:nth-child(5){top:156px}
-@media(max-width:560px){.pcard{padding:26px 22px}.pcard h3{font-size:1.38rem}.pcard .badge{width:50px;height:50px;font-size:1.05rem}}
+@media(max-width:560px){.pcard{padding:24px 20px}.pcard h3{font-size:1.38rem}.pcard .badge{width:50px;height:50px;font-size:1.05rem;margin-bottom:12px}.pcard ul{margin-top:14px;padding-top:12px}.pcard li{padding:3px 0;font-size:.92rem}}
 button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:6px}
 @media(max-width:1000px){.steps{grid-template-columns:repeat(2,1fr)}.beats{grid-template-columns:1fr}}
 @media(max-width:900px){
@@ -791,7 +794,8 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
         <h2>A clear process, from first call to launch</h2>
         <p>Every project runs through the same five steps.</p>
       </div>
-      <div class="pstack">
+      <div class="pstack" id="pstack">
+       <div class="pstage" id="pstage">
         <div class="pcard"><div class="badge">01</div><h3>Discover</h3><p class="intro">Requirements, business goals, audience and scope, agreed before anything is built.</p>
           <ul><li><strong>Understand:</strong> Your business, goals, and target audience.</li><li><strong>Scope:</strong> Features, pages and functionality agreed in writing.</li><li><strong>Strategy:</strong> A clear roadmap to the result you want.</li></ul></div>
         <div class="pcard"><div class="badge">02</div><h3>Plan</h3><p class="intro">Structure, content, functionality and technical decisions mapped out up front.</p>
@@ -802,6 +806,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
           <ul><li><strong>Test:</strong> Every page checked on mobile, tablet and desktop.</li><li><strong>Speed:</strong> Performance optimized before go-live.</li><li><strong>Launch:</strong> Deployed smoothly, with a full handover.</li></ul></div>
         <div class="pcard"><div class="badge">05</div><h3>Support</h3><p class="intro">Maintenance, improvements and ongoing care where agreed.</p>
           <ul><li><strong>Maintain:</strong> Updates, security and backups handled for you.</li><li><strong>Optimize:</strong> SEO, speed and conversions improved over time.</li><li><strong>Grow:</strong> Your site keeps getting better, not older.</li></ul></div>
+       </div>
       </div>
       <div class="pkg-note reveal" style="margin-top:34px"><strong>No report, no payment.</strong> Milestone work is paid on reports you can verify yourself, in Moz Pro, Ahrefs, Search Console or your own dashboard.</div>
     </div>
@@ -1111,21 +1116,31 @@ if (tEl) {
 })();
 </script>
 <script>
-/* process card stack: tilt + settle as cards stack (v5) */
+/* process card stack (v7): section pins, scroll cycles the cards, then the page moves on — both directions */
 (function(){
-  var cards=[].slice.call(document.querySelectorAll('.pcard'));
+  var stack=document.getElementById('pstack'),stage=document.getElementById('pstage');
+  if(!stack||!stage)return;
+  var cards=[].slice.call(stage.querySelectorAll('.pcard'));
   if(!cards.length||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  stack.classList.add('on');
   var rots=[-1.1,.9,-.7,.8,-.5],ticking=false;
+  function clamp(v){return Math.min(1,Math.max(0,v))}
+  function ease(t){return t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2}
   function upd(){
     ticking=false;
-    for(var i=0;i<cards.length;i++){
-      var s=1;
-      if(i<cards.length-1){
-        var nxt=cards[i+1].getBoundingClientRect(),cur=cards[i].getBoundingClientRect();
-        var p=Math.min(1,Math.max(0,(cur.bottom-nxt.top)/Math.max(cur.height,1)));
-        s=1-.06*p;
-      }
-      cards[i].style.transform='rotate('+rots[i]+'deg) scale('+s+')';
+    var total=stack.offsetHeight-window.innerHeight;
+    if(total<=0)return;
+    var p=clamp(-stack.getBoundingClientRect().top/total);
+    var n=cards.length,stageH=stage.clientHeight;
+    var es=cards.map(function(_,i){return i===0?1:ease(clamp(p*n-i))});
+    for(var j=0;j<n;j++){
+      var above=0;for(var k=j+1;k<n;k++)above+=es[k];
+      var y=(1-es[j])*(stageH*.75+cards[j].offsetHeight)-Math.min(above,3)*14;
+      var s=1-.05*Math.min(above,2);
+      var b=1-.09*Math.min(above,2);
+      cards[j].style.zIndex=j+1;
+      cards[j].style.transform='translate(-50%,-50%) translateY('+y+'px) rotate('+(rots[j]*Math.min(above,1))+'deg) scale('+s+')';
+      cards[j].style.filter='brightness('+b+')';
     }
   }
   window.addEventListener('scroll',function(){if(!ticking){ticking=true;requestAnimationFrame(upd)}},{passive:true});
