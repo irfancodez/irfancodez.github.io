@@ -112,6 +112,20 @@ nav ul a:hover{color:#fff} nav ul a:hover::after{width:100%}
 .marquee .track{display:flex;gap:0;width:max-content;animation:scroll 30s linear infinite}
 .marquee span{font-family:'Sora';font-weight:600;color:var(--muted);padding:0 26px;white-space:nowrap;font-size:1rem}
 .marquee span b{color:var(--gold);font-weight:600}
+/* ---------- dual diagonal ribbons (Hammad-style, brand colours) ---------- */
+.ribbons{position:relative;overflow:hidden;padding:64px 0 58px;margin:10px 0 -6px}
+.ribbon{position:relative;width:110%;left:-5%;overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.ribbon .rtrack{display:flex;width:max-content;animation:scroll 26s linear infinite}
+.ribbon span{font-family:'Sora';font-weight:700;white-space:nowrap;padding:13px 0;font-size:1.02rem;letter-spacing:.02em}
+.ribbon span i{font-style:normal;opacity:.55;padding:0 22px}
+.ribbon.gold{background:linear-gradient(90deg,var(--gold),var(--gold2));transform:rotate(-2deg);z-index:2}
+.ribbon.gold span{color:#0B1120}
+.ribbon.navy{background:#131E33;border-top:1px solid rgba(201,162,39,.35);border-bottom:1px solid rgba(201,162,39,.35);transform:rotate(1.4deg);margin-top:-8px;z-index:1}
+.ribbon.navy span{color:#E9EDF5}
+.ribbon.navy span i{color:var(--gold);opacity:.9}
+@keyframes scrollR{from{transform:translateX(-50%)}to{transform:translateX(0)}}
+.ribbon.navy .rtrack{animation:scrollR 30s linear infinite}
+.ribbons:hover .rtrack{animation-play-state:paused}
 @keyframes scroll{to{transform:translateX(-50%)}}
 
 /* ---------- sections ---------- */
@@ -631,6 +645,16 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
   </section>
 
 <!-- CAPABILITIES -->
+  <!-- DUAL DIAGONAL RIBBONS -->
+  <div class="ribbons" aria-hidden="true">
+    <div class="ribbon gold"><div class="rtrack" id="rb1">
+      <span>WordPress Development<i>•</i></span><span>WooCommerce Stores<i>•</i></span><span>Elementor Design<i>•</i></span><span>Speed Optimization<i>•</i></span><span>SEO Optimization<i>•</i></span><span>E-Commerce Solutions<i>•</i></span><span>Website Redesign<i>•</i></span>
+    </div></div>
+    <div class="ribbon navy"><div class="rtrack" id="rb2">
+      <span>Businesses<i>•</i></span><span>Agencies<i>•</i></span><span>Online Stores<i>•</i></span><span>Brands<i>•</i></span><span>Service Companies<i>•</i></span><span>Startups<i>•</i></span><span>Personal Brands<i>•</i></span>
+    </div></div>
+  </div>
+
   <section id="services">
     <div class="wrap">
       <div class="sec-head reveal">
@@ -863,6 +887,8 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
 <script>
 // duplicate marquee track for a seamless loop
 var mq = document.getElementById('mq'); if (mq) mq.innerHTML += mq.innerHTML;
+var rb1 = document.getElementById('rb1'); if (rb1) rb1.innerHTML += rb1.innerHTML;
+var rb2 = document.getElementById('rb2'); if (rb2) rb2.innerHTML += rb2.innerHTML;
 
 // header state
 var hdr = document.getElementById('hdr');
